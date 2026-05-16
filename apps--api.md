@@ -1,36 +1,49 @@
 # API Server
 
-The API server is FastAPI in `services/api/app`. It owns authentication, validation, persistence, and all application writes.
+The API server is a FastAPI service in `services/api/app`. It owns authentication, REST routes, business services, SQLAlchemy models, Alembic migrations, AI orchestration, search coordination, and local file metadata.
 
 ## Run Commands
 
-```bash
-cd services/api
-uv run uvicorn app.main:app --reload --port 8000
-uv run ruff check .
-uv run ruff format --check .
-```
-
-Docker Compose runs it on container port `8000` and publishes host `127.0.0.1:8001`.
-
-## Router Map
-
-| Router | Prefix | File |
-| --- | --- | --- |
-| Auth | `/api/v1/auth` | `api/v1/auth.py` |
-| Health | `/api/v1/health` | `api/v1/health.py` |
-| Objects | `/api/v1/objects` | `api/v1/objects.py` |
-| Pages | `/api/v1/pages` | `api/v1/pages.py` |
-| Assets | `/api/v1/assets` | `api/v1/assets.py` |
-| Sources | `/api/v1/sources` | `api/v1/sources.py` |
-| Edges | `/api/v1/edges` | `api/v1/edges.py` |
-| Search | `/api/v1/search` | `api/v1/search.py` |
-| AI | `/api/v1/ai` | `api/v1/ai.py` |
-| Chats | `/api/v1/chats` | `api/v1/chats.py` |
-| Projects | `/api/v1/projects` | `api/v1/projects.py` |
-| Workspaces | `/api/v1/workspaces` | `api/v1/workspaces.py` |
-| Career artifacts | mixed project/artifact paths | `api/v1/career_artifacts.py` |
+| Command | Use |
+| --- | --- |
+| `cd services/api && uv run uvicorn app.main:app --reload --port 8000` | Run API directly on port 8000. |
+| `docker compose -f infra/docker-compose.yml up -d api` | Run API in Compose on host port 8001. |
+| `cd services/api && uv run alembic upgrade head` | Apply DB migrations. |
+| `cd services/api && uv run ruff check .` | Lint API package. |
+| `cd services/api && uv run ruff format .` | Format API package. |
+| `cd tests && PYTHONPATH=../services/api uv run pytest api/ unit/ -v` | Run API/unit tests from test project. |
 
 ## Lifecycle
 
-`app.main` creates the Qdrant collection if reachable, optionally seeds demo examples, registers CORS, and mounts the `/api/v1` router.
+Docker starts the API by running Alembic migrations and then Uvicorn reload:
+
+```bash
+uv run alembic upgrade head
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+The service depends on Postgres, Redis, and Qdrant in Compose. Postgres plus `LIBRARY_ROOT` are canonical; Redis queues jobs and Qdrant stores rebuildable vectors.
+
+## Source Map
+
+| Layer | Files |
+| --- | --- |
+| App setup | `services/api/app/main.py` |
+| Router composition | `services/api/app/api/v1/router.py` |
+| REST routers | `services/api/app/api/v1/*.py` |
+| Schemas | `services/api/app/schemas/*.py` |
+| ORM models | `services/api/app/models/*.py` |
+| Business logic | `services/api/app/services/*_service.py` |
+| DB session/base | `services/api/app/db/session.py`, `db/base.py` |
+| Config | `services/api/app/config.py` |
+| Search clients | `services/api/app/search/*` |
+| AI client/prompts | `services/api/app/ai/client.py`, `ai/prompts.py`, service-level prompt files |
+| Security helpers | `services/api/app/core/security.py`, `deps.py`, `rate_limit.py`, `url_safety.py`, `redaction.py` |
+
+## Logging and Debugging
+
+FastAPI/Uvicorn logs request and application errors to stdout. Docker keeps JSON logs with `max-size: 10m` and `max-file: 3`. Use `docker logs kos-api` for container runs. Most API failures should be debugged from router -> service -> model/migration order; test failures before collection often route through `tests/api/conftest.py`.
+
+## Modification Entry Points
+
+Keep routers thin and put behavior in `services/api/app/services`. Add or change persistence through models plus Alembic migrations. Add schema fields before frontend/client changes. For user-visible behavior, update tests in `tests/api` and docs in `docs/API.md` or this wiki.

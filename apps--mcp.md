@@ -1,31 +1,39 @@
 # MCP Server
 
-The MCP server is a local stdio server in `services/mcp/kos_mcp`. It exposes read/search tools by default when enabled and write tools only when `MCP_ALLOW_WRITE_TOOLS=true`.
+The MCP server package `kos-mcp` exposes KnowledgeOS to AI clients through a controlled read/write tool surface.
 
-## Run Command
+## Run Commands
 
-```bash
-MCP_ENABLED=true MCP_API_BASE_URL=http://127.0.0.1:8001 MCP_INTERNAL_TOKEN=<same-token-as-api> uv run --project services/mcp kos-mcp
-```
+| Command | Use |
+| --- | --- |
+| `cd services/mcp && MCP_ENABLED=true uv run kos-mcp` | Run the MCP server. |
+| `python scripts/mcp_smoke.py` | Smoke-test MCP/API connectivity. |
+| `cd services/mcp && uv run pytest tests -v` | Run MCP package tests. |
 
-## Runtime Flow
+## Configuration
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `MCP_ENABLED` | `false` | Server exits unless true. |
+| `MCP_API_BASE_URL` | `http://127.0.0.1:8000` | API origin used by MCP tools. |
+| `MCP_INTERNAL_TOKEN` | empty | Shared token for internal API auth. |
+| `MCP_ALLOWED_TOOLS` | all tools | Tool allowlist. |
+| `MCP_ALLOW_WRITE_TOOLS` | `false` | Required for write tool dispatch. |
+| `MCP_ALLOW_FILE_ACCESS` | `false` | Required for `ingest_file`. |
+
+## Lifecycle
 
 ```mermaid
 flowchart LR
-  Agent[MCP client] -->|stdio| MCP[kos-mcp]
-  MCP -->|httpx + X-KOS-Internal-Token| API[FastAPI]
-  API --> PG[(Postgres)]
-  API --> Redis[(Redis rate limit/jobs)]
+  Client[MCP client] --> Server[kos_mcp.server]
+  Server --> Tools[kos_mcp.tools]
+  Tools --> Redaction[kos_mcp.redaction]
+  Tools --> ClientLib[KosApiClient]
+  ClientLib --> API[FastAPI /api/v1]
 ```
 
-## Key Files
+The server registers tools dynamically from settings. Every write tool is a privileged automation action and is blocked unless both allowed and write-enabled.
 
-| File | Purpose |
-| --- | --- |
-| `server.py` | Creates the MCP `Server`, registers tools, exits if disabled. |
-| `tools.py` | Tool definitions and handlers. |
-| `client.py` | HTTP client for the internal API. |
-| `config.py` | `McpSettings`, read/write tool allowlists. |
-| `redaction.py` | Strips secret-like keys before returning tool responses. |
+## Modification Entry Points
 
-Write tools are audited and rate-limited through API endpoints rather than direct database access.
+Use [MCP Tools](api--mcp-tools) as the interface reference. New tools require updates in `config.py`, `tools.py`, `client.py`, and `services/mcp/tests`.

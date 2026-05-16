@@ -1,13 +1,11 @@
-# Apps
+# Apps and Runtime Surfaces
 
-KnowledgeOS has five runnable or operational surfaces.
+KnowledgeOS has four primary runtime surfaces plus local scripts.
 
-| Surface | Entry Point | Use It For |
-| --- | --- | --- |
-| Web app | `apps/web`, `pnpm -F @kos/web dev` | Browser UI for pages, assets, sources, search, workspaces, projects, chats, and inbox. |
-| API server | `services/api/app/main.py` | Auth, CRUD, search, AI, ingestion enqueue, internal MCP auth. |
-| Worker | `services/worker/kos_worker/worker.py` | RQ extraction and reindex jobs on `kos-ingest`. |
-| MCP server | `services/mcp/kos_mcp/server.py`, script `kos-mcp` | Local AI-agent interface over stdio. |
-| Scripts | `scripts/*.sh`, `scripts/*.py` | Setup, backup, reindex, MCP smoke, API test helper. |
-
-Use Docker Compose for the integrated local runtime. Use native commands when changing one subsystem and wanting faster feedback.
+| Surface | Use when | Entry point | Main files |
+| --- | --- | --- | --- |
+| [Web App](apps--web) | Running the product UI | `pnpm dev` or Docker `web` service | `apps/web/src/app`, `apps/web/src/components`, `apps/web/src/lib/api.ts` |
+| [API Server](apps--api) | Serving REST, auth, AI, DB-backed behavior | `uv run uvicorn app.main:app --reload --port 8000` or Docker `api` service | `services/api/app/main.py`, `services/api/app/api/v1`, `services/api/app/services` |
+| [Worker](apps--worker) | Processing ingestion/indexing jobs | `rq worker kos-ingest --url $REDIS_URL` | `services/worker/kos_worker`, `services/api/app/services/reindex_service.py` |
+| [MCP Server](apps--mcp) | Exposing KnowledgeOS to AI clients through MCP | `kos-mcp` with `MCP_ENABLED=true` | `services/mcp/kos_mcp` |
+| [Scripts](apps--scripts) | Local setup, backup, smoke checks, reindex | `bash scripts/setup.sh`, `bash scripts/backup.sh`, `python scripts/reindex.py`, `python scripts/mcp_smoke.py` | `scripts/` |

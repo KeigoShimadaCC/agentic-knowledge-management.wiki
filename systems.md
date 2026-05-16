@@ -1,14 +1,32 @@
-# Systems
+# Systems and Internals
 
-| System | Primary Files | Composes With |
+KnowledgeOS composes a local-first web app, FastAPI service, Postgres domain model, file library, Redis/RQ worker, Qdrant vector index, and MCP automation surface.
+
+| Subsystem | Page | Owns |
 | --- | --- | --- |
-| Auth and sessions | `api/v1/auth.py`, `core/security.py`, `models/session.py` | Browser cookie, user scoping, MCP fallback auth |
-| Object model | `models/object.py`, `core/object_kinds.py`, `services/object_service.py` | Pages, assets, sources, chats, projects, career artifacts |
-| Sources and ingestion | `api/v1/sources.py`, `source_service.py`, `kos_worker/tasks.py` | Assets, Redis/RQ, extractors, chunks |
-| Search and indexing | `search_service.py`, `chunk_service.py`, `search/*`, Qdrant | Pages, sources, chats, claims/tasks, career artifacts |
-| Graph | `models/edge.py`, `edge_service.py`, `core/edge_kinds.py` | Citations, backlinks, related objects, project evidence |
-| AI workflows | `api/v1/ai.py`, `ai/client.py`, `services/ai_service.py` | OpenAI, search, agent audit, revisions |
-| Chat import | `chat_parser.py`, `chat_storage.py`, `chat_structured_service.py` | Library files, AI summary, graph extraction |
-| Workspaces | `models/workspace.py`, `workspace_service.py`, web workspace components | Saved layout, side panes, scoped AI/search |
-| Career memory | `project_service.py`, `career_ai_service.py`, `career_artifact_service.py` | Projects, evidence edges, AI generation, MCP tools |
-| Audit/revisions | `agent_run_service.py`, `revision_service.py`, `audited_write_service.py` | AI and MCP writes |
+| Object model | [Object Model](systems--object-model) | `objects` base table, object kinds, soft delete, specialization mapping. |
+| Sources/ingestion | [Sources and Ingestion](systems--sources-and-ingestion) | Source creation, extractors, ingestion job state, local library files. |
+| Search/indexing | [Search and Indexing](systems--search-and-indexing) | Chunking, keyword/vector/hybrid search, Qdrant fallback. |
+| Graph | [Graph](systems--graph) | Edges, backlinks, related traversal, citations/evidence links. |
+| AI workflows | [AI Workflows](systems--ai-workflows) | Summaries, extraction, triage, answers, inline editor AI, agent audit. |
+| Chat import | [Chat Import](systems--chat-import) | Chat parsing, raw storage, structured summaries, apply workflow. |
+| Career memory | [Career Memory](systems--career-memory) | Projects, evidence, generated resume bullets and interview stories. |
+| Workspaces | [Workspaces](systems--workspaces) | Multi-pane saved layouts and pane validation. |
+| Auth/sessions | [Auth and Sessions](systems--auth-and-sessions) | Local auth, cookies, session hashes, current user dependency. |
+| Audit/revisions | [Audit and Revisions](systems--audit-and-revisions) | `agent_runs`, `object_revisions`, AI/write provenance. |
+| Frontend UX | [Frontend UX](systems--frontend-ux) | Next.js routes, UI primitives, hooks, MSW-backed tests. |
+
+```mermaid
+flowchart TB
+  Web[Next.js web] --> API[FastAPI API]
+  MCP[MCP server] --> API
+  API --> PG[(Postgres)]
+  API --> FS[LIBRARY_ROOT]
+  API --> Redis[(Redis)]
+  Redis --> Worker[RQ worker]
+  Worker --> PG
+  Worker --> FS
+  API --> Q[(Qdrant)]
+  Worker --> Q
+  API --> OpenAI[OpenAI APIs]
+```

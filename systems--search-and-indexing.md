@@ -1,26 +1,43 @@
 # Search and Indexing
 
-Search combines local keyword retrieval, optional OpenAI embeddings, and Qdrant vector lookup.
+Search combines Postgres-backed keyword search, chunk records, OpenAI embeddings, and Qdrant vector search. Qdrant is derived state; Postgres chunks and objects remain canonical.
 
-## Modes
-
-| Mode | Endpoint | Behavior |
-| --- | --- | --- |
-| Keyword | `GET /api/v1/search/keyword` | Postgres FTS with multilingual `ILIKE` fallback. |
-| Vector | `POST /api/v1/search/vector` | Embeds query, searches Qdrant `knowledgeos_chunks`. |
-| Hybrid | `POST /api/v1/search/hybrid` | Merges keyword and vector scores; falls back to keyword-only when embeddings are disabled. |
-
-## Index Pipeline
+## Flow
 
 ```mermaid
 flowchart LR
-  Object[Page/source/chat/claim/task/artifact] --> Chunk[chunk_text]
-  Chunk --> Table[(chunks)]
-  Table --> Embed[EmbeddingProvider]
-  Embed --> Qdrant[(knowledgeos_chunks)]
-  Qdrant --> Search[Vector/hybrid search]
+  Object[Page/Source/Chat/etc.] --> Text[Plain text]
+  Text --> Chunker[search/chunker.py]
+  Chunker --> Chunks[(Postgres chunks)]
+  Chunks --> Embedding[search/embedding.py]
+  Embedding --> Qdrant[(Qdrant)]
+  Query[Search query] --> SearchService[search_service.py]
+  SearchService --> Keyword[Postgres keyword]
+  SearchService --> Qdrant
+  Keyword --> Merge[Hybrid merge]
+  Qdrant --> Merge
+  Merge --> Results[SearchResponse / HybridSearchResponse]
 ```
 
-`EmbeddingProvider` implementations include disabled, deterministic mock, and OpenAI providers. Default embedding model is `text-embedding-3-small` with dimension `1536`.
+## Interfaces
 
-Snippets are structured as plain text plus highlight ranges, not HTML. The frontend renders React `<mark>` nodes and avoids `dangerouslySetInnerHTML`.
+| Interface | File | Notes |
+| --- | --- | --- |
+| `GET /api/v1/search/keyword` | `api/v1/search.py` | Query params: `q`, optional `kind`, `limit`, `object_ids`. |
+| `POST /api/v1/search/vector` | `api/v1/search.py` | `VectorSearchRequest`. |
+| `POST /api/v1/search/hybrid` | `api/v1/search.py` | `HybridSearchRequest`; response includes `embeddings_used`. |
+| Frontend | `keywordSearch`, `vectorSearch`, `hybridSearch` in `apps/web/src/lib/api.ts` | Used by search UI and project/evidence flows. |
+| MCP | `search_objects`, `hybrid_search`, `answer_from_kb` | Read-only tools. |
+
+## Failure Modes
+
+| Failure | Expected behavior |
+| --- | --- |
+| Missing `OPENAI_API_KEY` | Embedding/AI paths should fail safely; hybrid can report `embeddings_used=false`. |
+| Qdrant unavailable | Keyword search and relational data should remain usable; vectors can be rebuilt. |
+| Stale chunks | Reindex through `scripts/reindex.py` or service reindex helpers. |
+| Empty extracted text | Source/search result may exist without useful snippets. |
+
+## Tests and Fixtures
+
+Search tests live in `tests/api/test_search.py`; frontend search tests live under `apps/web/src/lib/hooks/__tests__/useSearch.test.tsx` and `components/search/__tests__`. Evaluation fixtures live in `tests/fixtures/search_eval_cases.json`.

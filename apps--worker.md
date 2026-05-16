@@ -1,29 +1,57 @@
 # Worker
 
-The worker is the background processor for ingestion and search reindexing. It lives in `services/worker/kos_worker` and runs an RQ worker for the Redis queue `kos-ingest`.
+The worker package in `services/worker/kos_worker` handles ingestion and indexing work outside the request/response path. It uses RQ with Redis queue `kos-ingest`.
 
-## Run Command
+## Run Commands
 
-Docker Compose runs:
+| Command | Use |
+| --- | --- |
+| `docker compose -f infra/docker-compose.yml up -d worker` | Run the Compose worker. |
+| `cd tests && PYTHONPATH=../services/api:../services/worker uv run pytest worker/ -v` | Run worker extractor tests. |
+
+Docker starts the worker with:
 
 ```bash
 .venv/bin/rq worker kos-ingest --url $REDIS_URL
 ```
 
-Native entry point:
+## Source Map
 
-```bash
-PYTHONPATH=services/api:services/worker uv run python -m kos_worker.worker
+| File | Purpose |
+| --- | --- |
+| `kos_worker/worker.py` | Worker process wiring. |
+| `kos_worker/tasks.py` | RQ task entry points. |
+| `kos_worker/db.py` | Worker DB/session access. |
+| `kos_worker/indexer.py` | Chunk/index coordination. |
+| `kos_worker/extractors/pdf.py` | PDF extraction using `pypdf`. |
+| `kos_worker/extractors/image.py` | Image metadata/OCR-adjacent extraction helpers. |
+| `kos_worker/extractors/web.py` | Safe web content extraction. |
+| `kos_worker/extractors/youtube.py` | YouTube transcript extraction. |
+| `kos_worker/extractors/csv_ex.py` | CSV text/preview extraction. |
+| `kos_worker/extractors/file_.py` | Generic file extraction. |
+
+## Data Flow
+
+```mermaid
+sequenceDiagram
+  participant API as FastAPI
+  participant Redis as Redis/RQ
+  participant Worker as kos-worker
+  participant DB as Postgres
+  participant FS as LIBRARY_ROOT
+  participant Q as Qdrant
+  API->>DB: create source / ingestion job
+  API->>Redis: enqueue kos-ingest job
+  Worker->>FS: read uploaded/raw source file or fetched content
+  Worker->>DB: update source extracted_text/status
+  Worker->>DB: write chunks
+  Worker->>Q: upsert vectors when embeddings are enabled
 ```
 
-## Responsibilities
+## Failure Modes
 
-| Function | File | Purpose |
-| --- | --- | --- |
-| `ingest_source` | `tasks.py` | Claim ingestion job, run extractor, update source status. |
-| `reindex_object` | `tasks.py` | Chunk one object and embed/upsert chunks. |
-| `reindex_all_objects` | `tasks.py` | Enqueue all non-deleted indexable objects. |
-| `embed_and_upsert_chunks` | `indexer.py` | Sync wrapper around embedding and Qdrant writes. |
-| `run_extractor` | `extractors/__init__.py` | Dispatch by `source.source_type`. |
+Redis unavailable means enqueue fails or worker cannot consume jobs. Qdrant unavailable should not make Postgres unusable; vector indexes are rebuildable. Extractor-specific errors should mark source/job error fields rather than deleting source records.
 
-Worker code uses sync SQLAlchemy through `kos_worker/db.py`; it rewrites asyncpg URLs to psycopg2 URLs.
+## Modification Entry Points
+
+Add source-type behavior in the relevant extractor and wire it through `tasks.py` or ingestion services. Add regression tests in `tests/worker/test_<extractor>.py`; existing tests cover CSV, PDF, image, web, YouTube, and URL safety.

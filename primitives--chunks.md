@@ -1,17 +1,32 @@
 # Chunks
 
-Chunks are the retrieval unit for search and AI context.
+Chunks are the search and RAG indexing unit. They live in Postgres and can be mirrored into Qdrant for vector search.
 
-| Field | Semantics |
+## Persistence
+
+| Field | Meaning |
 | --- | --- |
-| `object_id` | Object being indexed. |
-| `chunk_idx` | Stable position within object. |
-| `content` | Plain text segment. |
-| `token_count` | Approximate token count. |
-| `source_locator` | JSON pointer such as page or object kind context. |
-| `content_hash` | Used to skip unchanged chunks. |
-| `embedding_status` | `pending`, `running`, `embedded`/`ready`, or `error` depending on flow/docs. |
-| `embedding_model` | Model used, normally `text-embedding-3-small`. |
-| `qdrant_point_id` | Qdrant point id, normally chunk UUID. |
+| `id` | UUID primary key. |
+| `user_id` | Owner. |
+| `object_id` | Source object. |
+| `chunk_idx` | Per-object chunk order; unique with `object_id`. |
+| `content` | Plain text chunk content. |
+| `token_count` | Optional approximate token count. |
+| `metadata_` | JSONB metadata column. |
+| `source_locator` | Optional JSON locator for source position. |
+| `content_hash` | Used to detect content changes. |
+| `embedding_status` | `pending` by default; used by index status logic. |
+| `embedding_model` | Embedding model name when embedded. |
+| `embedded_at` | Timestamp when vector was created. |
+| `qdrant_point_id` | Qdrant vector point ID. |
 
-`chunk_text` creates roughly 1000-character overlapping segments. Reindexing is intended to be repeatable.
+## Related Code
+
+| File | Role |
+| --- | --- |
+| `services/api/app/search/chunker.py` | Chunk splitting. |
+| `services/api/app/services/chunk_service.py` | Chunk persistence/status helpers. |
+| `services/api/app/search/embedding.py` | Embedding generation. |
+| `services/api/app/search/qdrant_client.py` | Qdrant collection and point operations. |
+| `services/api/app/services/search_service.py` | Keyword/vector/hybrid search orchestration. |
+| `services/worker/kos_worker/indexer.py` | Worker-side indexing. |

@@ -1,16 +1,31 @@
 # Edges
 
-Edges connect two objects for graph traversal and evidence.
+`Edge` records connect two `objects` rows. They power backlinks, related-object traversal, citations, structured chat outputs, and career project evidence.
 
-| Field | Semantics |
+## Persistence
+
+| Field | Type/behavior |
 | --- | --- |
-| `source_id` | Origin object. |
-| `target_id` | Target object. |
-| `kind` | Relationship kind validated by `core/edge_kinds.py`. |
-| `weight` | Numeric confidence/ranking weight. |
-| `metadata` | JSONB relationship metadata. |
-| `deleted_at` | Soft delete marker. |
+| `id` | UUID primary key. |
+| `user_id` | FK to `users.id`. |
+| `source_id` | FK to source `objects.id`. |
+| `target_id` | FK to target `objects.id`. |
+| `kind` | String edge kind. |
+| `weight` | Float, default 1.0. |
+| `metadata_` | JSONB column `metadata`. |
+| `created_at` | Server timestamp. |
+| `deleted_at` | Soft-delete timestamp. |
 
-The database has a uniqueness constraint over `(source_id, target_id, kind)`. Creating a duplicate edge is idempotent and can restore a soft-deleted duplicate.
+Unique constraint: `(source_id, target_id, kind)`.
 
-Common relationships: `page -> source` with `cites`, `source -> asset` with `derives_from`, object-to-project evidence with `belongs_to_project`.
+## Edge Kinds
+
+Canonical kinds: `links_to`, `cites`, `derives_from`, `mentions`, `supports`, `contradicts`, `related_to`, `summarizes`, `belongs_to_project`, `evidence_for`, `created_from`.
+
+Legacy kinds: `link`, `embed`, `child`, `tag`, `related`, `citation`.
+
+Aliases: `link -> links_to`, `related -> related_to`, `citation -> cites`.
+
+## API Schemas
+
+`EdgeCreate` accepts `source_id`, `target_id`, `kind`, optional `weight`, and `metadata`. `EdgeOut` serializes `metadata` from `metadata_`. `EdgeWithObjectsOut` includes source/target object summaries and direction. `RelatedObjectOut` returns traversal distance, score, and via edges.

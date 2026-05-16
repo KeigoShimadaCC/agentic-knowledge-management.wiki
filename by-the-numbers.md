@@ -1,25 +1,27 @@
 # By the Numbers
 
-Counts were computed from the committed repository state during wiki generation.
+Counts were recomputed from the visible working tree on 2026-05-16, excluding common generated directories (`node_modules`, `.next`, `.venv`, caches). The main checkout was dirty and contained unrelated unresolved conflicts, so treat these as a working-tree snapshot rather than a clean release baseline.
 
-| Metric | Count |
-| --- | ---: |
-| Git commits on current branch | 245 |
-| Tracked files | 435 |
-| Python files | 162 |
-| TypeScript files | 54 |
-| TSX files | 121 |
-| Markdown files | 51 |
-| Selected text/code/doc line count | 62,031 |
-| API test files | 18 |
-| Backend unit test files | 3 |
-| Worker test files | 6 |
-| MCP test files | 3 |
-| Playwright specs | 11 |
-| Web `__tests__` files | 21 |
-| Alembic migrations in committed main | 10 |
-| MCP tools in default allowlist | 28 |
-| MCP read tools registered when write flag off | 14 |
-| MCP write tools registered when write flag on | 14 |
+| Metric | Count | Command |
+| --- | ---: | --- |
+| Repository files | 436 | `rg --files ... | wc -l` |
+| Lines across Python/TypeScript/Markdown/config files | 63,438 | `rg --files -g '*.py' -g '*.ts' -g '*.tsx' -g '*.md' -g '*.yml' -g '*.yaml' -g '*.toml' -g '*.json' ... | xargs wc -l` |
+| Test/spec files | 65 | `rg --files tests services/mcp/tests apps/web/src | rg '(^|/)(test_.*\\.py|.*\\.(test|spec)\\.(ts|tsx))$' | wc -l` |
+| Alembic migration files | 11 | `find services/api/alembic/versions -name '*.py' -maxdepth 1 -print | wc -l` |
+| Wiki pages after Phase 04B | 56 | `rg --files /private/tmp/agentic-knowledge-management.wiki -g '*.md' | wc -l` |
 
-Largest source files include `services/mcp/kos_mcp/tools.py`, `services/api/app/services/search_service.py`, `apps/web/src/lib/api.ts`, `apps/web/src/types/index.ts`, `chat_structured_service.py`, and `project_service.py`.
+## Runtime/Package Counts
+
+| Area | Count/details |
+| --- | --- |
+| API routers included from `router.py` | 14 domain routers plus base `/api/v1` router |
+| MCP tools | 28 total: 14 read, 14 write |
+| Object kinds | 12 |
+| Canonical edge kinds | 11 |
+| Legacy edge kinds | 6 |
+| Source types | 8 |
+| Docker services | 6: Postgres, Redis, Qdrant, API, worker, web |
+
+## Recent Local Git History
+
+The current checkout head during this wiki pass was `ade1233` on branch `phase-12a-mcp-registry`. Recent commits include inline editor AI and Phase 12 MCP connection planning; `origin/main` was at `d3180b3`.

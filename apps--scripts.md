@@ -1,24 +1,13 @@
 # Scripts
 
-| Script | Purpose |
-| --- | --- |
-| `scripts/setup.sh` | Creates `~/KnowledgeOS/library`, `tmp`, `exports`, `backups`, `logs`, `data/kuzu`; copies `infra/.env.example` to `infra/.env`. |
-| `scripts/backup.sh` | Writes `postgres.dump`, `library.tar.gz`, and best-effort Qdrant snapshot metadata under `~/KnowledgeOS/backups/<timestamp>`. |
-| `scripts/reindex.py` | Enqueues one or all object reindex jobs. |
-| `scripts/mcp_smoke.py` | End-to-end smoke for MCP read/write behavior against a reachable API and DB. |
-| `scripts/run_tests.sh` | Runs API and unit pytest with `PYTHONPATH=services/api`. |
+Local scripts live in `scripts/`. They are operational helpers rather than product runtime modules.
 
-## Reindex Examples
+| Script | Command | Purpose |
+| --- | --- | --- |
+| `scripts/setup.sh` | `bash scripts/setup.sh` | Creates local KnowledgeOS directories and seeds `infra/.env`. |
+| `scripts/backup.sh` | `bash scripts/backup.sh` | Backs up local state under `LIBRARY_ROOT`/configured paths. |
+| `scripts/reindex.py` | `python scripts/reindex.py` | Rebuilds search/index data from canonical state. |
+| `scripts/mcp_smoke.py` | `python scripts/mcp_smoke.py` | Smoke-checks MCP/API integration. |
+| `scripts/run_tests.sh` | `bash scripts/run_tests.sh` | Convenience test runner. |
 
-```bash
-PYTHONPATH=services/api:services/worker uv run python scripts/reindex.py --all
-PYTHONPATH=services/api:services/worker uv run python scripts/reindex.py <object-uuid>
-```
-
-## Backup Example
-
-```bash
-bash scripts/backup.sh
-```
-
-Postgres plus `library.tar.gz` are canonical. Qdrant output is optional because it is rebuildable.
+Scripts assume local developer credentials and paths. Do not use them as public web entry points. When changing scripts, update the relevant wiki page and `AGENTS.md`/`README.md` command lists if the command changes.
