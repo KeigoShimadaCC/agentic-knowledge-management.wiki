@@ -12,4 +12,4 @@ This page covers input sources and external integrations, not the `sources` tabl
 | Docker Compose | Local runtime wiring | `infra/docker-compose.yml` |
 | Test fixtures | Controlled local input | `tests/fixtures`, `apps/web/src/test/msw` |
 
-External fetched and user-provided content is untrusted. Do not render fetched snippets as HTML and do not fetch URLs without safety validation.
+External fetched and user-provided content is untrusted. Do not render fetched snippets as HTML and do not fetch URLs without SSRF-oriented safety validation.

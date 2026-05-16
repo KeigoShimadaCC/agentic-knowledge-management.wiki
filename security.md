@@ -11,8 +11,8 @@ KnowledgeOS is local-first but still treats user inputs, fetched web content, an
 | Sessions | Browser auth uses httponly `kos_session`; only token hashes are stored. |
 | MCP | Disabled by default; requires `MCP_ENABLED=true` and internal token. |
 | MCP writes | Disabled by default; require `MCP_ALLOW_WRITE_TOOLS=true`, rate limits, audit. |
-| URL ingestion | `validate_safe_http_url` rejects non-HTTP(S), credentials, localhost, private/non-global IPs, blocked metadata hosts. |
-| Secrets | API keys, session secrets, internal tokens, password hashes must not appear in API or MCP responses. |
+| URL ingestion | SSRF defenses in `validate_safe_http_url` reject non-HTTP(S), credentials, localhost, private/non-global IPs, and blocked metadata hosts. |
+| Secrets | secret redaction prevents API keys, session secrets, internal tokens, and password hashes from appearing in API or MCP responses. |
 | AI | External AI calls happen only on explicit AI-backed features. |
 
 ## Not Defended
