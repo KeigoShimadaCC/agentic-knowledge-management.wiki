@@ -9,6 +9,7 @@
 | Environment variables | [Configuration](reference--configuration) |
 | Tables and models | [Data Models](reference--data-models) |
 | Dependencies | [Dependencies](reference--dependencies) |
+| Replacement cost estimate | [Cost Estimate](reference--cost-estimate) |
 | Security | [Security](security) |
 | Testing | [Testing](how-to-contribute--testing) |
 | Debugging | [Debugging](how-to-contribute--debugging) |

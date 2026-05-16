@@ -69,3 +69,4 @@
   - [Configuration](reference--configuration)
   - [Data Models](reference--data-models)
   - [Dependencies](reference--dependencies)
+  - [Cost Estimate](reference--cost-estimate)
