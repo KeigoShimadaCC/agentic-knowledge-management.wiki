@@ -57,6 +57,19 @@
   - [MCP Tools](api--mcp-tools)
   - [Frontend Client](api--frontend-client)
   - [AI Interfaces](api--ai)
+- Runbooks
+  - [Runbooks](runbooks)
+  - [Restore and Backup](runbooks--restore-backup)
+  - [Reindex Search](runbooks--reindex-search)
+  - [Debug AI Disabled](runbooks--debug-ai-disabled)
+  - [Recover Worker Ingestion](runbooks--recover-worker-ingestion)
+  - [MCP Tool Failures](runbooks--mcp-tool-failures)
+- Workflows
+  - [Workflows](workflows)
+  - [Source to Answer](workflows--source-to-answer)
+  - [Chat Import to Structured Summary](workflows--chat-import-to-structured-summary)
+  - [Career Project to Resume Bullets](workflows--career-project-to-resume-bullets)
+  - [MCP Agent Write Flow](workflows--mcp-agent-write-flow)
 - Deployment
   - [Deployment](deployment)
 - Security
@@ -70,3 +83,5 @@
   - [Data Models](reference--data-models)
   - [Dependencies](reference--dependencies)
   - [Cost Estimate](reference--cost-estimate)
+  - [Documentation Maintenance](reference--documentation-maintenance)
+  - [Known Limitations](reference--known-limitations)
