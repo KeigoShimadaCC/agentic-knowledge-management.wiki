@@ -1,0 +1,71 @@
+# Navigation
+
+- Overview
+  - [Home](Home)
+  - [Overview](overview)
+  - [Architecture](overview--architecture)
+  - [Getting Started](overview--getting-started)
+  - [Glossary](overview--glossary)
+- By the numbers
+  - [By the Numbers](by-the-numbers)
+- Lore
+  - [Lore](lore)
+- Fun facts
+  - [Fun Facts](fun-facts)
+- How to contribute
+  - [Contributing](how-to-contribute)
+  - [Development Workflow](how-to-contribute--development-workflow)
+  - [Testing](how-to-contribute--testing)
+  - [Debugging](how-to-contribute--debugging)
+  - [Patterns and Conventions](how-to-contribute--patterns-and-conventions)
+  - [Tooling](how-to-contribute--tooling)
+- Apps / Runtime surfaces
+  - [Apps](apps)
+  - [Web App](apps--web)
+  - [API Server](apps--api)
+  - [Worker](apps--worker)
+  - [MCP Server](apps--mcp)
+  - [Scripts](apps--scripts)
+- Systems / Internals
+  - [Systems](systems)
+  - [Auth and Sessions](systems--auth-and-sessions)
+  - [Object Model](systems--object-model)
+  - [Sources and Ingestion](systems--sources-and-ingestion)
+  - [Search and Indexing](systems--search-and-indexing)
+  - [Graph](systems--graph)
+  - [AI Workflows](systems--ai-workflows)
+  - [Chat Import](systems--chat-import)
+  - [Workspaces](systems--workspaces)
+  - [Career Memory](systems--career-memory)
+  - [Audit and Revisions](systems--audit-and-revisions)
+  - [Frontend UX](systems--frontend-ux)
+- Sources / Integrations
+  - [Sources](sources)
+  - [Ingestion Extractors](sources--ingestion-extractors)
+  - [External Services](sources--external-services)
+  - [Fixtures and Evals](sources--fixtures-and-evals)
+- Primitives / Data types
+  - [Primitives](primitives)
+  - [KosObject](primitives--kosobject)
+  - [Edges](primitives--edges)
+  - [Chunks](primitives--chunks)
+  - [Career Artifacts](primitives--career-artifacts)
+  - [Sessions and Audit](primitives--sessions-and-audit)
+- API / Interface reference
+  - [API](api)
+  - [REST API](api--rest)
+  - [MCP Tools](api--mcp-tools)
+  - [Frontend Client](api--frontend-client)
+  - [AI Interfaces](api--ai)
+- Deployment
+  - [Deployment](deployment)
+- Security
+  - [Security](security)
+- Background
+  - [Background](background)
+  - [Design Decisions](background--design-decisions)
+- Reference
+  - [Reference](reference)
+  - [Configuration](reference--configuration)
+  - [Data Models](reference--data-models)
+  - [Dependencies](reference--dependencies)
